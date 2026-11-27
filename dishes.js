@@ -1,0 +1,294 @@
+/*
+ * Bolo - dish vocabulary.
+ *
+ * WHAT THIS IS
+ *   Everyday Indian foods someone would actually say out loud after a meal,
+ *   each with the spellings speech recognition tends to produce (Devanagari
+ *   and Roman), a coarse carbohydrate CLASS, and - for the heavy ones - one
+ *   concrete swap to suggest.
+ *
+ * WHY A CLASS AND NOT A NUMBER
+ *   There is no authoritative gram-level carbohydrate figure for a cooked,
+ *   home-made Indian dish. IFCT 2017 catalogues raw ingredients; a "katori of
+ *   aloo sabzi" is a different food in two kitchens - different oil, different
+ *   potato, different katori. Publishing a precise-looking number here would
+ *   be inventing it, and a diabetic acting on an invented number is worse off
+ *   than one acting on none.
+ *
+ *   So every dish carries one of three classes:
+ *       high   - staple starch or sugar; the thing that moves blood glucose
+ *       medium - meaningful carbohydrate, usually with protein or fibre
+ *       low    - vegetables, dairy, protein; little carbohydrate load
+ *
+ *   A class is a category judgement, not a measurement, and the interface
+ *   never shows it as grams. The user hears a verdict.
+ *
+ * MATCHING
+ *   `say` holds every form worth matching, lowercased. Hindi speech
+ *   recognition returns Devanagari for Hindi words but frequently returns
+ *   Roman for borrowed English ones, so both go in. Longer entries are
+ *   matched first so "aloo paratha" wins over "aloo".
+ */
+
+const DISHES = [
+  // ---- staple starches: the ones that actually matter ----
+  { id: 'roti',     hi: 'रोटी',        en: 'Roti',          carb: 'high',   unit: 'piece',
+    say: ['रोटी', 'रोटियां', 'रोटियाँ', 'चपाती', 'फुल्का', 'roti', 'rotti', 'rotis', 'chapati', 'chapathi', 'phulka'],
+    swap: 'एक रोटी कम कर दीजिए' },
+
+  { id: 'rice',     hi: 'चावल',        en: 'Rice',          carb: 'high',   unit: 'katori',
+    say: ['चावल', 'भात', 'राइस', 'rice', 'chawal', 'chaval', 'bhaat', 'bhat'],
+    swap: 'चावल थोड़ा कम, सब्ज़ी थोड़ी ज़्यादा' },
+
+  { id: 'paratha',  hi: 'पराठा',       en: 'Paratha',       carb: 'high',   unit: 'piece',
+    say: ['पराठा', 'पराठे', 'परांठा', 'paratha', 'parantha', 'parauntha', 'aloo paratha', 'आलू पराठा'],
+    swap: 'तेल कम, और एक की जगह आधा पराठा' },
+
+  { id: 'puri',     hi: 'पूरी',        en: 'Puri',          carb: 'high',   unit: 'piece',
+    say: ['पूरी', 'पुरी', 'puri', 'poori'],
+    swap: 'पूरी तली होती है - रोटी बेहतर रहेगी' },
+
+  { id: 'bread',    hi: 'ब्रेड',       en: 'Bread',         carb: 'high',   unit: 'piece',
+    say: ['ब्रेड', 'डबल रोटी', 'bread', 'double roti', 'toast', 'टोस्ट'],
+    swap: 'सफ़ेद ब्रेड की जगह ब्राउन ब्रेड' },
+
+  { id: 'poha',     hi: 'पोहा',        en: 'Poha',          carb: 'high',   unit: 'plate',
+    say: ['पोहा', 'पोहे', 'चिवड़ा', 'poha', 'pohe', 'chivda', 'chira'],
+    swap: 'ऊपर से मूंगफली और थोड़ी सब्ज़ी डाल लीजिए' },
+
+  { id: 'upma',     hi: 'उपमा',        en: 'Upma',          carb: 'high',   unit: 'plate',
+    say: ['उपमा', 'upma', 'uppma'],
+    swap: 'सूजी भारी है - साथ में दही लीजिए' },
+
+  { id: 'idli',     hi: 'इडली',        en: 'Idli',          carb: 'high',   unit: 'piece',
+    say: ['इडली', 'इडलियां', 'idli', 'idly', 'idlis'],
+    swap: 'चार की जगह दो इडली, सांभर ज़्यादा' },
+
+  { id: 'dosa',     hi: 'डोसा',        en: 'Dosa',          carb: 'high',   unit: 'piece',
+    say: ['डोसा', 'दोसा', 'मसाला डोसा', 'dosa', 'dose', 'masala dosa'],
+    swap: 'आलू की भरावन कम रखिए' },
+
+  { id: 'biryani',  hi: 'बिरयानी',     en: 'Biryani',       carb: 'high',   unit: 'plate',
+    say: ['बिरयानी', 'बिरियानी', 'पुलाव', 'biryani', 'biriyani', 'pulao', 'pulav'],
+    swap: 'आधी प्लेट, और साथ में रायता' },
+
+  { id: 'khichdi',  hi: 'खिचड़ी',      en: 'Khichdi',       carb: 'high',   unit: 'katori',
+    say: ['खिचड़ी', 'खिचडी', 'khichdi', 'khichadi', 'khichri'],
+    swap: 'दाल ज़्यादा, चावल कम रखिए' },
+
+  { id: 'potato',   hi: 'आलू',         en: 'Potato',        carb: 'high',   unit: 'katori',
+    say: ['आलू', 'आलु', 'आलू की सब्ज़ी', 'aloo', 'alu', 'potato', 'aloo sabzi', 'aloo ki sabzi'],
+    swap: 'आलू की जगह कोई हरी सब्ज़ी' },
+
+  { id: 'jalebi',   hi: 'जलेबी',       en: 'Jalebi',        carb: 'high',   unit: 'piece',
+    say: ['जलेबी', 'jalebi', 'jilebi'],
+    swap: 'मीठा आज रहने दीजिए' },
+
+  { id: 'halwa',    hi: 'हलवा',        en: 'Halwa',         carb: 'high',   unit: 'katori',
+    say: ['हलवा', 'halwa', 'halua'],
+    swap: 'मीठा आज रहने दीजिए' },
+
+  { id: 'sweet',    hi: 'मिठाई',       en: 'Sweet',         carb: 'high',   unit: 'piece',
+    say: ['मिठाई', 'लड्डू', 'बर्फी', 'गुलाब जामुन', 'रसगुल्ला', 'mithai', 'laddu', 'ladoo', 'barfi', 'burfi', 'gulab jamun', 'rasgulla'],
+    swap: 'मीठा आज रहने दीजिए' },
+
+  { id: 'chai_sugar', hi: 'चाय',       en: 'Tea with sugar', carb: 'high',  unit: 'cup',
+    say: ['चाय', 'मीठी चाय', 'chai', 'chay', 'tea', 'sweet tea'],
+    swap: 'चाय बिना चीनी के लीजिए' },
+
+  { id: 'banana',   hi: 'केला',        en: 'Banana',        carb: 'high',   unit: 'piece',
+    say: ['केला', 'केले', 'banana', 'kela'],
+    swap: 'केले की जगह अमरूद या सेब' },
+
+  { id: 'mango',    hi: 'आम',          en: 'Mango',         carb: 'high',   unit: 'piece',
+    say: ['आम', 'mango', 'aam'],
+    swap: 'आम मीठा है - आधा ही लीजिए' },
+
+  { id: 'sewai',    hi: 'सेवई',        en: 'Sewai',         carb: 'high',   unit: 'katori',
+    say: ['सेवई', 'सिवई', 'खीर', 'sewai', 'seviyan', 'kheer'],
+    swap: 'मीठा आज रहने दीजिए' },
+
+  { id: 'litti',    hi: 'लिट्टी',      en: 'Litti',         carb: 'high',   unit: 'piece',
+    say: ['लिट्टी', 'litti', 'litti chokha'],
+    swap: 'घी कम डलवाइए' },
+
+  // ---- millet rotis: still starch, but better than wheat/rice ----
+  { id: 'bajra_roti', hi: 'बाजरे की रोटी', en: 'Bajra roti', carb: 'medium', unit: 'piece',
+    say: ['बाजरे की रोटी', 'बाजरा रोटी', 'बाजरा', 'bajra roti', 'bajra', 'bajre ki roti'],
+    swap: null },
+
+  { id: 'jowar_roti', hi: 'ज्वार की रोटी', en: 'Jowar roti', carb: 'medium', unit: 'piece',
+    say: ['ज्वार की रोटी', 'ज्वार', 'भाकरी', 'jowar roti', 'jowar', 'bhakri', 'jwari'],
+    swap: null },
+
+  { id: 'makka_roti', hi: 'मक्के की रोटी', en: 'Makka roti', carb: 'medium', unit: 'piece',
+    say: ['मक्के की रोटी', 'मक्का', 'makka roti', 'makki roti', 'makka', 'makki di roti'],
+    swap: null },
+
+  { id: 'daliya',   hi: 'दलिया',       en: 'Daliya',        carb: 'medium', unit: 'katori',
+    say: ['दलिया', 'daliya', 'dalia', 'broken wheat'],
+    swap: null },
+
+  { id: 'oats',     hi: 'ओट्स',        en: 'Oats',          carb: 'medium', unit: 'katori',
+    say: ['ओट्स', 'oats', 'oat'],
+    swap: null },
+
+  // ---- pulses and protein-bearing carbs ----
+  { id: 'dal',      hi: 'दाल',         en: 'Dal',           carb: 'medium', unit: 'katori',
+    say: ['दाल', 'अरहर दाल', 'मूंग दाल', 'मसूर दाल', 'चना दाल', 'तूर दाल', 'dal', 'daal', 'arhar dal', 'moong dal', 'masoor dal', 'chana dal', 'toor dal', 'tur dal'],
+    swap: null },
+
+  { id: 'rajma',    hi: 'राजमा',       en: 'Rajma',         carb: 'medium', unit: 'katori',
+    say: ['राजमा', 'रामजा', 'rajma', 'kidney beans'],
+    swap: null },
+
+  { id: 'chole',    hi: 'छोले',        en: 'Chole',         carb: 'medium', unit: 'katori',
+    say: ['छोले', 'चना', 'चना मसाला', 'काबुली चना', 'chole', 'chhole', 'chana', 'chana masala', 'chole masala'],
+    swap: null },
+
+  { id: 'sambar',   hi: 'सांभर',       en: 'Sambar',        carb: 'medium', unit: 'katori',
+    say: ['सांभर', 'सांबर', 'sambar', 'sambhar'],
+    swap: null },
+
+  { id: 'kadhi',    hi: 'कढ़ी',        en: 'Kadhi',         carb: 'medium', unit: 'katori',
+    say: ['कढ़ी', 'कडी', 'kadhi', 'kadi'],
+    swap: null },
+
+  { id: 'chilla',   hi: 'बेसन चीला',   en: 'Besan chilla',  carb: 'medium', unit: 'piece',
+    say: ['बेसन चीला', 'चीला', 'besan chilla', 'chilla', 'cheela'],
+    swap: null },
+
+  { id: 'dhokla',   hi: 'ढोकला',       en: 'Dhokla',        carb: 'medium', unit: 'piece',
+    say: ['ढोकला', 'dhokla', 'dhokhla'],
+    swap: null },
+
+  { id: 'sprouts',  hi: 'अंकुरित',     en: 'Sprouts',       carb: 'medium', unit: 'katori',
+    say: ['अंकुरित', 'स्प्राउट्स', 'मटकी', 'उसल', 'sprouts', 'ankurit', 'matki', 'usal'],
+    swap: null },
+
+  { id: 'peanuts',  hi: 'मूंगफली',     en: 'Peanuts',       carb: 'medium', unit: 'katori',
+    say: ['मूंगफली', 'moongfali', 'mungfali', 'peanuts', 'groundnut'],
+    swap: null },
+
+  { id: 'makhana',  hi: 'मखाना',       en: 'Makhana',       carb: 'medium', unit: 'katori',
+    say: ['मखाना', 'मखाने', 'makhana', 'makhane', 'fox nuts'],
+    swap: null },
+
+  // ---- vegetables ----
+  { id: 'sabzi',    hi: 'सब्ज़ी',      en: 'Sabzi',         carb: 'low',    unit: 'katori',
+    say: ['सब्ज़ी', 'सब्जी', 'सब्ज़ियां', 'sabzi', 'sabji', 'subzi', 'vegetable'],
+    swap: null },
+
+  { id: 'bhindi',   hi: 'भिंडी',       en: 'Bhindi',        carb: 'low',    unit: 'katori',
+    say: ['भिंडी', 'भिन्डी', 'bhindi', 'okra', 'ladyfinger'],
+    swap: null },
+
+  { id: 'palak',    hi: 'पालक',        en: 'Palak',         carb: 'low',    unit: 'katori',
+    say: ['पालक', 'साग', 'palak', 'saag', 'spinach'],
+    swap: null },
+
+  { id: 'lauki',    hi: 'लौकी',        en: 'Lauki',         carb: 'low',    unit: 'katori',
+    say: ['लौकी', 'दूधी', 'घीया', 'lauki', 'dudhi', 'ghiya', 'bottle gourd'],
+    swap: null },
+
+  { id: 'baingan',  hi: 'बैंगन',       en: 'Baingan',       carb: 'low',    unit: 'katori',
+    say: ['बैंगन', 'भरता', 'बैंगन भरता', 'baingan', 'bhurta', 'bharta', 'brinjal', 'eggplant'],
+    swap: null },
+
+  { id: 'gobi',     hi: 'गोभी',        en: 'Gobi',          carb: 'low',    unit: 'katori',
+    say: ['गोभी', 'फूलगोभी', 'पत्तागोभी', 'gobi', 'gobhi', 'cauliflower', 'cabbage', 'patta gobi'],
+    swap: null },
+
+  { id: 'methi',    hi: 'मेथी',        en: 'Methi',         carb: 'low',    unit: 'katori',
+    say: ['मेथी', 'methi', 'fenugreek'],
+    swap: null },
+
+  { id: 'karela',   hi: 'करेला',       en: 'Karela',        carb: 'low',    unit: 'katori',
+    say: ['करेला', 'karela', 'bitter gourd'],
+    swap: null },
+
+  { id: 'salad',    hi: 'सलाद',        en: 'Salad',         carb: 'low',    unit: 'plate',
+    say: ['सलाद', 'कच्ची सब्ज़ी', 'salad', 'kachumber'],
+    swap: null },
+
+  // ---- dairy and protein ----
+  { id: 'curd',     hi: 'दही',         en: 'Curd',          carb: 'low',    unit: 'katori',
+    say: ['दही', 'योगर्ट', 'dahi', 'curd', 'yogurt', 'yoghurt'],
+    swap: null },
+
+  { id: 'chaas',    hi: 'छाछ',         en: 'Buttermilk',    carb: 'low',    unit: 'glass',
+    say: ['छाछ', 'मट्ठा', 'chaas', 'chaach', 'buttermilk', 'mattha'],
+    swap: null },
+
+  { id: 'lassi',    hi: 'लस्सी',       en: 'Lassi',         carb: 'high',   unit: 'glass',
+    say: ['लस्सी', 'lassi', 'sweet lassi'],
+    swap: 'मीठी लस्सी की जगह नमकीन छाछ' },
+
+  { id: 'milk',     hi: 'दूध',         en: 'Milk',          carb: 'medium', unit: 'glass',
+    say: ['दूध', 'doodh', 'milk', 'dudh'],
+    swap: null },
+
+  { id: 'paneer',   hi: 'पनीर',        en: 'Paneer',        carb: 'low',    unit: 'katori',
+    say: ['पनीर', 'paneer', 'panir', 'cottage cheese'],
+    swap: null },
+
+  { id: 'egg',      hi: 'अंडा',        en: 'Egg',           carb: 'low',    unit: 'piece',
+    say: ['अंडा', 'अंडे', 'आमलेट', 'भुर्जी', 'anda', 'ande', 'egg', 'eggs', 'omelette', 'omlet', 'bhurji'],
+    swap: null },
+
+  { id: 'chicken',  hi: 'चिकन',        en: 'Chicken',       carb: 'low',    unit: 'katori',
+    say: ['चिकन', 'मुर्गा', 'chicken', 'murga', 'murgh'],
+    swap: null },
+
+  { id: 'fish',     hi: 'मछली',        en: 'Fish',          carb: 'low',    unit: 'katori',
+    say: ['मछली', 'machli', 'machhli', 'fish'],
+    swap: null },
+
+  { id: 'mutton',   hi: 'मटन',         en: 'Mutton',        carb: 'low',    unit: 'katori',
+    say: ['मटन', 'गोश्त', 'mutton', 'gosht', 'meat'],
+    swap: null },
+
+  // ---- fried snacks ----
+  { id: 'samosa',   hi: 'समोसा',       en: 'Samosa',        carb: 'high',   unit: 'piece',
+    say: ['समोसा', 'समोसे', 'कचौड़ी', 'samosa', 'samose', 'kachori', 'kachauri'],
+    swap: 'तली चीज़ है - आज एक ही' },
+
+  { id: 'pakora',   hi: 'पकौड़ा',      en: 'Pakora',        carb: 'high',   unit: 'piece',
+    say: ['पकौड़ा', 'पकौड़े', 'भजिया', 'pakora', 'pakoda', 'bhajiya', 'bhaji'],
+    swap: 'तली चीज़ है - आज एक ही' },
+
+  { id: 'namkeen',  hi: 'नमकीन',       en: 'Namkeen',       carb: 'high',   unit: 'katori',
+    say: ['नमकीन', 'सेव', 'मिक्सचर', 'namkeen', 'sev', 'mixture', 'bhujia'],
+    swap: 'नमकीन की जगह मूंगफली या मखाना' },
+
+  { id: 'biscuit',  hi: 'बिस्किट',     en: 'Biscuit',       carb: 'high',   unit: 'piece',
+    say: ['बिस्किट', 'बिस्कुट', 'biscuit', 'biskut', 'cookie'],
+    swap: 'बिस्किट की जगह मुट्ठी भर मूंगफली' },
+];
+
+/* Portion words. Spoken counts in Hindi plus the containers people actually
+ * use. `n` is the multiplier applied to the dish's own serving. */
+const QUANTITIES = [
+  { say: ['आधा', 'आधी', 'अाधा', 'aadha', 'aadhi', 'adha', 'half'],            n: 0.5 },
+  { say: ['पौन', 'paun', 'paav', 'पाव', 'quarter'],                           n: 0.25 },
+  { say: ['डेढ़', 'dedh', 'derh', 'one and half'],                            n: 1.5 },
+  { say: ['एक', 'ek', 'ik', 'one', '1'],                                      n: 1 },
+  { say: ['दो', 'do', 'two', '2'],                                            n: 2 },
+  { say: ['तीन', 'teen', 'tin', 'three', '3'],                                n: 3 },
+  { say: ['चार', 'char', 'chaar', 'four', '4'],                               n: 4 },
+  { say: ['पांच', 'पाँच', 'paanch', 'panch', 'five', '5'],                     n: 5 },
+  { say: ['छह', 'छः', 'chhah', 'chhe', 'six', '6'],                           n: 6 },
+];
+
+/* Container words. Recognised so they can be stripped from the text and shown
+ * back to the user, but they do not change the multiplier: a katori is a
+ * katori. */
+const CONTAINERS = [
+  { say: ['कटोरी', 'katori', 'katori bhar', 'bowl'],        unit: 'katori' },
+  { say: ['चम्मच', 'chammach', 'spoon', 'tablespoon'],       unit: 'chammach' },
+  { say: ['प्लेट', 'plate', 'thali', 'थाली'],                unit: 'plate' },
+  { say: ['गिलास', 'ग्लास', 'glass', 'cup', 'कप'],           unit: 'glass' },
+  { say: ['पीस', 'piece', 'टुकड़ा', 'tukda'],                unit: 'piece' },
+];
+
+if (typeof module !== 'undefined') { module.exports = { DISHES, QUANTITIES, CONTAINERS }; }

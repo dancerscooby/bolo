@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>बोलो</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#faf7f2; --card:#fff; --ink:#1a1a1a; --muted:#6b6b6b; --line:#e6e0d6;
+    --heavy:#c0392b; --fine:#1e8449; --light:#2874a6; --accent:#1a5c3a;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink)}
+  body{
+    font-family:'Noto Sans Devanagari',system-ui,sans-serif;
+    display:flex;flex-direction:column;align-items:center;
+    min-height:100dvh;padding:20px 16px 40px;
+  }
+  header{text-align:center;margin:8px 0 20px}
+  h1{font-size:30px;font-weight:700;margin:0;letter-spacing:-.5px}
+  .sub{font-size:16px;color:var(--muted);margin-top:4px}
+
+  main{width:100%;max-width:460px}
+
+  /* ---- mic ---- */
+  .mic-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;margin:18px 0 26px}
+  #mic{
+    width:132px;height:132px;border-radius:50%;border:none;cursor:pointer;
+    background:var(--accent);color:#fff;font-size:46px;
+    display:grid;place-items:center;
+    box-shadow:0 6px 20px rgba(26,92,58,.28);transition:transform .12s,background .2s;
+  }
+  #mic:active{transform:scale(.96)}
+  #mic.listening{background:var(--heavy);animation:pulse 1.2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(192,57,43,.45)}70%{box-shadow:0 0 0 24px rgba(192,57,43,0)}100%{box-shadow:0 0 0 0 rgba(192,57,43,0)}}
+  .mic-label{font-size:21px;font-weight:600;text-align:center}
+  .hint{font-size:15px;color:var(--muted);text-align:center;line-height:1.55}
+
+  /* ---- panels ---- */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:14px}
+  .card.hidden{display:none}
+  .label{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px}
+  #transcript-text{font-size:21px;line-height:1.5}
+  #transcript-text.interim{color:var(--muted)}
+
+  /* ---- parsed rows ---- */
+  .row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:none}
+  .row .name{font-size:20px;font-weight:600;flex:1}
+  .row .qty{font-size:17px;color:var(--muted);white-space:nowrap}
+  .dot{width:11px;height:11px;border-radius:50%;flex:none}
+  .dot.high{background:var(--heavy)} .dot.medium{background:#d68910} .dot.low{background:var(--fine)}
+  .assumed{font-size:13px;color:var(--muted);font-weight:400}
+
+  /* ---- verdict ---- */
+  #verdict{text-align:center;padding:24px 18px}
+  #verdict .word{font-size:46px;font-weight:700;line-height:1.1}
+  #verdict .word.heavy{color:var(--heavy)} #verdict .word.fine{color:var(--fine)} #verdict .word.light{color:var(--light)}
+  #verdict .line{font-size:20px;margin-top:12px;line-height:1.5}
+
+  /* ---- unknown / noise ---- */
+  #unknown{background:#fff8e6;border-color:#f0dfae}
+  #unknown .u{font-size:18px;margin:6px 0}
+  #noise{background:#fdecea;border-color:#f5c6c2;font-size:19px;text-align:center;line-height:1.5}
+
+  /* ---- fallback ---- */
+  details{margin-top:22px;font-size:15px;color:var(--muted)}
+  summary{cursor:pointer;padding:6px 0}
+  .typed{display:flex;gap:8px;margin-top:10px}
+  .typed input{flex:1;font-family:inherit;font-size:17px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:#fff}
+  .typed button{font-family:inherit;font-size:17px;padding:11px 18px;border:none;border-radius:10px;background:var(--accent);color:#fff;cursor:pointer}
+  .examples{margin-top:12px;display:flex;flex-wrap:wrap;gap:7px}
+  .ex{font-size:15px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;cursor:pointer;color:var(--ink)}
+  footer{margin-top:26px;font-size:13px;color:var(--muted);text-align:center;line-height:1.6;max-width:420px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>बोलो</h1>
+  <div class="sub">जो खाया, बस बोल दीजिए</div>
+</header>
+
+<main>
+  <div class="mic-wrap">
+    <button id="mic" aria-label="बोलना शुरू कीजिए">🎤</button>
+    <div class="mic-label" id="mic-label">बताइए आपने क्या खाया</div>
+    <div class="hint" id="hint">बटन दबाइए और बोलिए&nbsp;— जैसे<br>“दो रोटी, दाल और एक कटोरी दही”</div>
+  </div>
+
+  <div class="card hidden" id="noise"></div>
+
+  <div class="card hidden" id="transcript">
+    <div class="label">आपने कहा</div>
+    <div id="transcript-text"></div>
+  </div>
+
+  <div class="card hidden" id="items"></div>
+
+  <div class="card hidden" id="unknown">
+    <div class="label">यह समझ नहीं आया</div>
+    <div id="unknown-list"></div>
+    <div class="hint" style="text-align:left;margin-top:8px">बाक़ी सब दर्ज हो गया है। सिर्फ़ यही दोबारा बोलिए।</div>
+  </div>
+
+  <div class="card hidden" id="verdict"></div>
+
+  <details>
+    <summary>माइक काम नहीं कर रहा? यहाँ लिखिए</summary>
+    <div class="typed">
+      <input id="typed-input" placeholder="दो रोटी, दाल और एक कटोरी दही" autocomplete="off">
+      <button id="typed-go">देखिए</button>
+    </div>
+    <div class="examples" id="examples"></div>
+  </details>
+
+  <footer>
+    यह अंदाज़ा है, दवा की सलाह नहीं। कोई तकलीफ़ हो तो डॉक्टर से पूछिए।
+  </footer>
+</main>
+
+<script src="dishes.js"></script>
+<script src="app.js"></script>
+<script>
+/* ---- the small amount of DOM glue app.js calls into ---- */
+
+const $ = id => document.getElementById(id);
+const show = (id, on) => $(id).classList.toggle('hidden', !on);
+
+function setMicState(state) {
+  const listening = state === 'listening';
+  $('mic').classList.toggle('listening', listening);
+  $('mic-label').textContent = listening ? 'सुन रहे हैं…' : 'बताइए आपने क्या खाया';
+  $('hint').style.visibility = listening ? 'hidden' : 'visible';
+}
+
+function showTranscript(text, interim) {
+  show('transcript', !!text);
+  const el = $('transcript-text');
+  el.textContent = text;
+  el.classList.toggle('interim', !!interim);
+}
+
+function showNoise(message, keptText) {
+  $('noise').textContent = message;
+  show('noise', true);
+  show('items', false); show('verdict', false); show('unknown', false);
+  if (keptText) showTranscript(keptText, false);
+  speak(message);
+}
+
+function showUnsupported() {
+  showNoise('इस ब्राउज़र में आवाज़ नहीं चलती। Chrome खोलिए, या नीचे लिखकर देखिए।');
+}
+
+const QTY_WORD = { 0.25:'पाव', 0.5:'आधा', 1:'एक', 1.5:'डेढ़', 2:'दो', 3:'तीन', 4:'चार', 5:'पांच', 6:'छह' };
+const UNIT_WORD = { katori:'कटोरी', piece:'', plate:'प्लेट', glass:'गिलास', chammach:'चम्मच' };
+
+function render(items, unknown, result) {
+  show('noise', false);
+
+  $('items').innerHTML =
+    '<div class="label">आपका खाना</div>' +
+    items.map(i => {
+      const q = QTY_WORD[i.qty] || String(i.qty);
+      const u = UNIT_WORD[i.unit] || '';
+      return '<div class="row">' +
+        '<span class="dot ' + i.dish.carb + '"></span>' +
+        '<span class="name">' + i.dish.hi + '</span>' +
+        '<span class="qty">' + q + ' ' + u +
+          (i.assumed ? ' <span class="assumed">(माना)</span>' : '') +
+        '</span></div>';
+    }).join('');
+  show('items', true);
+
+  $('unknown-list').innerHTML = unknown.map(u => '<div class="u">“' + u + '”</div>').join('');
+  show('unknown', unknown.length > 0);
+
+  const v = VERDICTS[result.level];
+  $('verdict').innerHTML =
+    '<div class="word ' + v.cls + '">' + v.hi + '</div>' +
+    '<div class="line">' + sentence(result) + '</div>';
+  show('verdict', true);
+}
+
+/* ---- inputs ---- */
+
+$('mic').addEventListener('click', startListening);
+
+$('typed-go').addEventListener('click', () => handleText($('typed-input').value));
+$('typed-input').addEventListener('keydown', e => { if (e.key === 'Enter') handleText(e.target.value); });
+
+/* Example phrases. These double as the demo script: every one of them is
+ * expected to parse cleanly, so there is always a path that works on camera. */
+const EXAMPLES = [
+  'दो रोटी, दाल और एक कटोरी दही',
+  'चावल और आलू की सब्ज़ी',
+  'तीन रोटी, भिंडी और छाछ',
+  'दो पराठे और चाय',
+  'एक कटोरी दही और सलाद',
+];
+$('examples').innerHTML = EXAMPLES.map(e => '<button class="ex">' + e + '</button>').join('');
+$('examples').addEventListener('click', e => {
+  if (!e.target.classList.contains('ex')) return;
+  $('typed-input').value = e.target.textContent;
+  handleText(e.target.textContent);
+});
+
+/* Chrome populates voices asynchronously; without this the first spoken
+ * response can come out in the wrong voice. */
+if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = () => {};
+</script>
+</body>
+</html>
