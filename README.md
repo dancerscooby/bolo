@@ -7,6 +7,9 @@ A voice-first meal log in Hindi, for people managing diabetes through diet.
 Built for the Scaler × Wispr Flow hackathon — *India Runs on Voice* — under the
 healthcare access theme.
 
+**Live: <https://dancerscooby.github.io/bolo/>** — open it in Chrome and press
+the microphone.
+
 ---
 
 ## Run it
@@ -26,6 +29,16 @@ below.
 Chrome or Edge is required: speech recognition is a Chromium API. A typed
 fallback is built into the page for any browser, and for demos where the
 microphone is unavailable.
+
+### Seeing what recognition actually heard
+
+Add `?debug=1` to the URL. The page then shows the raw transcript verbatim,
+the confidence score, and which dishes matched and which fragments did not.
+
+This exists for widening the vocabulary: `hi-IN` recognition returns spellings
+that cannot be predicted from a desk, and a phone has no console. Every
+mismatch is a one-line addition to that dish's `say` array in `dishes.js` —
+nothing structural has to change. The panel is absent without the parameter.
 
 ---
 

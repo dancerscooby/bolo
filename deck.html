@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bolo — pitch deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#14171a; --muted:#5f6b73; --faint:#8b969d;
+    --bg:#ffffff; --wash:#f6f3ee; --line:#e3ddd3;
+    --accent:#1a5c3a; --heavy:#c0392b; --amber:#d68910;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:#3a3f44}
+  body{
+    font-family:Inter,system-ui,sans-serif;color:var(--ink);
+    -webkit-print-color-adjust:exact;print-color-adjust:exact;
+  }
+  .hi{font-family:'Noto Sans Devanagari',sans-serif}
+
+  .slide{
+    width:1280px;height:720px;background:var(--bg);position:relative;
+    margin:28px auto;padding:72px 84px;overflow:hidden;
+    display:flex;flex-direction:column;
+    box-shadow:0 10px 36px rgba(0,0,0,.34);
+  }
+  .num{position:absolute;right:46px;bottom:34px;font-size:15px;color:var(--faint)}
+  .kicker{font-size:17px;font-weight:600;letter-spacing:2.2px;text-transform:uppercase;color:var(--accent);margin-bottom:20px}
+  h2{font-size:52px;line-height:1.1;font-weight:700;letter-spacing:-1.3px;margin-bottom:30px}
+  p{font-size:26px;line-height:1.55;color:var(--muted);max-width:none}
+  p + p{margin-top:20px}
+  strong{color:var(--ink);font-weight:600}
+  .big{font-size:31px;line-height:1.5;color:var(--ink)}
+  .cols{display:flex;gap:56px;flex:1;align-items:flex-start}
+  .col{flex:1}
+
+  /* title slide */
+  .title{justify-content:center;align-items:center;text-align:center;background:var(--wash)}
+  .title .mark{font-size:132px;font-weight:700;letter-spacing:-3px;line-height:1}
+  .title .tag{font-size:37px;margin-top:22px;color:var(--ink);font-weight:500}
+  .title .sub{font-size:23px;margin-top:26px;color:var(--muted);max-width:780px;line-height:1.5}
+  .title .meta{position:absolute;bottom:52px;font-size:17px;color:var(--faint);letter-spacing:.6px}
+
+  /* quote / emphasis band */
+  .band{background:var(--wash);border-left:5px solid var(--accent);padding:26px 32px;margin-top:auto;font-size:27px;line-height:1.5}
+  .band .hi{font-size:30px}
+
+  /* phone mockups */
+  .phones{display:flex;gap:40px;justify-content:center;align-items:flex-start;flex:1;margin-top:8px}
+  .phone{width:296px;border:1px solid var(--line);border-radius:20px;background:#faf7f2;padding:22px 20px;display:flex;flex-direction:column;gap:13px}
+  .phone .cap{font-size:16px;color:var(--faint);text-align:center;margin-bottom:3px;letter-spacing:.4px}
+  .mic{width:92px;height:92px;border-radius:50%;background:var(--accent);margin:12px auto 6px;display:grid;place-items:center;color:#fff;font-size:34px}
+  .ph-label{text-align:center;font-size:20px;font-weight:600}
+  .ph-hint{text-align:center;font-size:15px;color:var(--muted);line-height:1.45}
+  .ph-card{background:#fff;border:1px solid var(--line);border-radius:11px;padding:11px 13px}
+  .ph-k{font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px}
+  .ph-said{font-size:18px}
+  .ph-row{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--line);font-size:17px}
+  .ph-row:last-child{border-bottom:none}
+  .ph-row .n{flex:1;font-weight:600}
+  .ph-row .q{font-size:14px;color:var(--muted)}
+  .dot{width:9px;height:9px;border-radius:50%}
+  .dot.h{background:var(--heavy)} .dot.m{background:var(--amber)} .dot.l{background:var(--accent)}
+  .ph-verdict{text-align:center;padding:14px 8px}
+  .ph-verdict .w{font-size:38px;font-weight:700;color:var(--accent)}
+  .ph-verdict .w.red{color:var(--heavy)}
+  .ph-verdict .l{font-size:16px;margin-top:7px;line-height:1.45;color:var(--muted)}
+  .ph-warn{background:#fff8e6;border:1px solid #f0dfae;border-radius:11px;padding:11px 13px}
+  .ph-warn .u{font-size:18px;margin:3px 0}
+  .ph-warn .s{font-size:14px;color:var(--muted);margin-top:6px;line-height:1.45}
+
+  /* tables */
+  table{width:100%;border-collapse:collapse;font-size:22px;margin-top:6px}
+  td,th{text-align:left;padding:14px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:15px;text-transform:uppercase;letter-spacing:1.2px;color:var(--faint);font-weight:600}
+  td:first-child{width:38%;font-weight:600;color:var(--ink)}
+  td:last-child{color:var(--muted)}
+
+  /* metric block */
+  .metric{display:flex;gap:40px;margin-top:10px}
+  .stat{flex:1;background:var(--wash);border-radius:13px;padding:26px 28px}
+  .stat .v{font-size:56px;font-weight:700;letter-spacing:-2px;color:var(--accent);line-height:1}
+  .stat .k{font-size:19px;color:var(--muted);margin-top:11px;line-height:1.45}
+
+  .risk{margin-top:26px;border-top:2px solid var(--line);padding-top:24px}
+  .risk .h{font-size:17px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;color:var(--heavy);margin-bottom:12px}
+
+  /* Two slides carry more than the default rhythm fits in 720px. Tightened
+   * rather than cut: at print size the content is still comfortable, and
+   * anything overflowing the slide box is silently lost in the PDF. */
+  .tight h2{margin-bottom:18px}
+  .tight p{font-size:23px}
+  .tight .band{margin-top:16px;font-size:23px;padding:20px 26px}
+  .tight table{font-size:20px}
+  .tight td,.tight th{padding:11px 10px}
+  .tight .cols{gap:46px}
+  .tight .risk{margin-top:16px;padding-top:16px}
+  .tight .stat{padding:22px 26px}
+  .tight .stat .k{font-size:18px}
+
+  @page{size:1280px 720px;margin:0}
+  @media print{
+    html{background:#fff}
+    .slide{margin:0;box-shadow:none;page-break-after:always;break-after:page}
+    .slide:last-child{page-break-after:auto}
+  }
+</style>
+</head>
+<body>
+
+<!-- 1 ───────────────────────────────── -->
+<section class="slide title">
+  <div class="mark hi">बोलो</div>
+  <div class="tag">Speak what you ate. Hear whether it was heavy.</div>
+  <div class="sub">A voice-first meal log in Hindi, for people managing diabetes through diet.</div>
+  <div class="meta">India Runs on Voice · Scaler × Wispr Flow · Healthcare access</div>
+</section>
+
+<!-- 2 ───────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">The problem</div>
+  <h2>Diet is the treatment.<br>Nobody can record it.</h2>
+  <p>For a lot of people in India living with diabetes, what you eat each day is effectively the medicine. The single most important input is the one nobody tracks.</p>
+  <p>Every food logging app is built around packaged food and an English search box. Indian home food does not fit in there. You cannot enter <strong class="hi">दो रोटी, आलू की सब्ज़ी और एक कटोरी दही</strong> — the app does not know those foods and does not understand those portions.</p>
+  <div class="band">So the person who most needs the feedback loop gets it <strong>once every three months</strong>, at a blood test.</div>
+  <div class="num">1</div>
+</section>
+
+<!-- 3 ───────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">Who it is for</div>
+  <h2>One person, three times a day,<br>for the rest of his life.</h2>
+  <div class="cols">
+    <div class="col">
+      <p class="big">A shopkeeper in his fifties in Indore. Diagnosed last year. Told by his doctor to control his diet, and given nothing more specific than that.</p>
+    </div>
+    <div class="col">
+      <table>
+        <tr><td>How often</td><td>3–4 times a day, every day, indefinitely</td></tr>
+        <tr><td>Speaks</td><td>Hindi, all day</td></tr>
+        <tr><td>Reads</td><td>Hindi, slowly</td></tr>
+        <tr><td>Types</td><td>Neither script</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="num">2</div>
+</section>
+
+<!-- 4 ───────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">Why voice comes first</div>
+  <h2>Typing is not the friction.<br>Typing is the wall.</h2>
+  <p>Most people quit food logging inside the first week, and that is people for whom typing is merely tedious. For this user Devanagari input is slow and English is not his language.</p>
+  <p>Speaking a meal takes <strong>four seconds</strong> and requires <strong>no reading at all</strong>.</p>
+  <div class="band">Voice is not a convenience layer added on top here. It is the only input under which daily logging survives past day three.</div>
+  <div class="num">3</div>
+</section>
+
+<!-- 5 ───────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">The core flow</div>
+  <h2>Speak it. See it. Hear the answer.</h2>
+  <div class="phones">
+    <div class="phone">
+      <div class="cap">1 · speak</div>
+      <div class="mic">🎤</div>
+      <div class="ph-label hi">बताइए आपने क्या खाया</div>
+      <div class="ph-hint hi">“दो रोटी, दाल और एक कटोरी दही”</div>
+    </div>
+    <div class="phone">
+      <div class="cap">2 · see it parsed</div>
+      <div class="ph-card">
+        <div class="ph-k">आपने कहा</div>
+        <div class="ph-said hi">दो रोटी, दाल और एक कटोरी दही</div>
+      </div>
+      <div class="ph-card">
+        <div class="ph-row"><span class="dot h"></span><span class="n hi">रोटी</span><span class="q hi">दो</span></div>
+        <div class="ph-row"><span class="dot m"></span><span class="n hi">दाल</span><span class="q hi">एक कटोरी</span></div>
+        <div class="ph-row"><span class="dot l"></span><span class="n hi">दही</span><span class="q hi">एक कटोरी</span></div>
+      </div>
+    </div>
+    <div class="phone">
+      <div class="cap">3 · hear the verdict</div>
+      <div class="ph-card ph-verdict">
+        <div class="w hi">ठीक</div>
+        <div class="l hi">यह खाना ठीक था।</div>
+      </div>
+      <div class="ph-card ph-verdict">
+        <div class="w red hi">भारी</div>
+        <div class="l hi">यह खाना थोड़ा भारी था — एक रोटी कम कर दीजिए।</div>
+      </div>
+    </div>
+  </div>
+  <div class="num">4</div>
+</section>
+
+<!-- 6 ───────────────────────────────── -->
+<section class="slide">
+  <div class="kicker">When it goes wrong</div>
+  <h2>One bad word should not<br>cost you the whole meal.</h2>
+  <div class="cols">
+    <div class="col">
+      <table>
+        <tr><th>Situation</th><th>What happens</th></tr>
+        <tr><td>Low confidence</td><td>Refuses to guess. Asks again. Nothing is saved.</td></tr>
+        <tr><td>One dish unknown</td><td>Keeps the rest, asks about that one alone.</td></tr>
+        <tr><td>Hindi + English mixed</td><td>Parses normally. Both spellings are in the vocabulary.</td></tr>
+        <tr><td>No portion spoken</td><td>Assumes one serving and labels it <span class="hi">(माना)</span>.</td></tr>
+        <tr><td>No microphone</td><td>Typed input, always on the page.</td></tr>
+      </table>
+    </div>
+    <div class="col" style="max-width:320px">
+      <div class="phone" style="width:100%">
+        <div class="cap">unknown dish</div>
+        <div class="ph-card">
+          <div class="ph-row"><span class="dot h"></span><span class="n hi">चावल</span><span class="q hi">एक कटोरी</span></div>
+          <div class="ph-row"><span class="dot h"></span><span class="n hi">आलू</span><span class="q hi">एक कटोरी</span></div>
+        </div>
+        <div class="ph-warn">
+          <div class="ph-k hi">यह समझ नहीं आया</div>
+          <div class="u hi">“ठेकवा”</div>
+          <div class="s hi">बाक़ी सब दर्ज हो गया है। सिर्फ़ यही दोबारा बोलिए।</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="num">5</div>
+</section>
+
+<!-- 7 ───────────────────────────────── -->
+<section class="slide tight">
+  <div class="kicker">What it depends on</div>
+  <h2>Nothing.</h2>
+  <p>No API key. No backend. No model call. No network. Three static files — clone the repo and it runs.</p>
+  <div class="cols">
+    <div class="col">
+      <table>
+        <tr><td>Speech in</td><td>Web Speech API, <code>hi-IN</code></td></tr>
+        <tr><td>Understanding</td><td>Phrase matching, 77 dishes</td></tr>
+        <tr><td>Speech out</td><td><code>speechSynthesis</code></td></tr>
+        <tr><td>Response time</td><td>Microseconds, offline</td></tr>
+      </table>
+    </div>
+    <div class="col">
+      <p>This is a product decision, not a shortcut. Our user is on a cheap phone on a patchy connection, standing in his shop after lunch.</p>
+      <p>A four-second round trip to a hosted model — which may also time out — is the difference between a habit that survives and one that does not.</p>
+    </div>
+  </div>
+  <div class="band">We also report a verdict, never a gram count. No authoritative figure exists for a cooked home-made dish, and <strong>a diabetic acting on an invented number is worse off than one acting on none.</strong></div>
+  <div class="num">6</div>
+</section>
+
+<!-- 8 ───────────────────────────────── -->
+<section class="slide tight">
+  <div class="kicker">How we would know it worked</div>
+  <h2>One number, and one honest risk.</h2>
+  <div class="metric">
+    <div class="stat">
+      <div class="v">40%</div>
+      <div class="k">of users still logging at least one meal a day in <strong>week four</strong>. The whole premise is that typing is what kills logging — so retention is the claim, and this is the test of it.</div>
+    </div>
+    <div class="stat">
+      <div class="v">HbA1c</div>
+      <div class="k">movement over three months against a comparable group logging on paper. Slower, and the one that actually matters clinically.</div>
+    </div>
+  </div>
+  <div class="risk">
+    <div class="h">The main risk</div>
+    <p>A carbohydrate class is coarse by design, and coarse advice may be too blunt to change what someone actually eats. The open question is not whether the parsing works — it does — but whether a verdict alone is enough to shift a habit. That is a question for a pilot with real users, not for a demo.</p>
+  </div>
+  <div class="num">7</div>
+</section>
+
+</body>
+</html>
