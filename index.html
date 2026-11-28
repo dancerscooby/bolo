@@ -139,8 +139,8 @@
 
 <!-- Versioned so a phone that has cached the old JavaScript cannot keep
      serving it. Bump on any change to either file. -->
-<script src="dishes.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="dishes.js?v=5"></script>
+<script src="app.js?v=5"></script>
 <script>
 /* ---- the small amount of DOM glue app.js calls into ---- */
 
@@ -176,8 +176,14 @@ function showUnsupported() {
 const QTY_WORD = { 0.25:'पाव', 0.5:'आधा', 1:'एक', 1.5:'डेढ़', 2:'दो', 3:'तीन', 4:'चार', 5:'पांच', 6:'छह' };
 const UNIT_WORD = { katori:'कटोरी', piece:'', plate:'प्लेट', glass:'गिलास', chammach:'चम्मच' };
 
-function render(items, unknown, result) {
+function render(items, unknown, result, unsure) {
   show('noise', false);
+
+  /* Doubt is shown beside the answer, never instead of it. */
+  if (unsure) {
+    $('noise').textContent = 'पूरा साफ़ सुनाई नहीं दिया — नीचे देखकर बता दीजिए सही है या नहीं।';
+    show('noise', true);
+  }
 
   $('items').innerHTML =
     '<div class="label">आपका खाना</div>' +

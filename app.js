@@ -314,13 +314,18 @@ function startListening() {
     const text = finalText.trim();
     lastConfidence = bestConfidence;
     if (!text) return;
-    /* Low confidence on the whole utterance: do not guess at it. Ask again.
-     * Silently saving a bad transcript is worse than asking twice. */
-    if (bestConfidence > 0 && bestConfidence < 0.45) {
-      showNoise('थोड़ा शोर है, फिर से बोलिए।', text);
-      return;
-    }
-    handleText(text);
+
+    /* This used to refuse anything under 0.45 confidence and ask the user to
+     * repeat themselves. On a real phone that was wrong twice over: hi-IN
+     * reports low confidence on perfectly clear Hindi, and the refusal threw
+     * away a transcript the parser would have read correctly - so the app sat
+     * there showing the words it had just heard and did nothing with them.
+     *
+     * Refusing to guess is still right when there is nothing to work with.
+     * But the honest place to express doubt is next to the result, not
+     * instead of it: parse the meal, show it, and say we are unsure. Same
+     * rule as an unrecognised dish - keep what we have, flag what we doubt. */
+    handleText(text, bestConfidence > 0 && bestConfidence < 0.45);
   };
 
   try { recogniser.start(); } catch (_) { /* already running */ }
@@ -328,7 +333,7 @@ function startListening() {
 
 /* ---------- plumbing ---------- */
 
-function handleText(text) {
+function handleText(text, unsure) {
   if (!text || !text.trim()) return;
   showTranscript(text, false);
   const { items, unknown } = parseMeal(text);
@@ -343,6 +348,6 @@ function handleText(text) {
     return;
   }
   const result = assess(items);
-  render(items, unknown, result);
+  render(items, unknown, result, unsure);
   speak(sentence(result));
 }
