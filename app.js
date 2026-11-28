@@ -32,6 +32,11 @@ const VERDICTS = {
  * Devanagari. Flatten all of that before matching. */
 function normalise(text) {
   return ' ' + String(text)
+    /* Devanagari has more than one byte sequence for the same visible
+     * syllable, and nothing guarantees speech recognition returns the same
+     * form this file is written in. Without this, a transcript that looks
+     * identical to a vocabulary entry can still fail to match, invisibly. */
+    .normalize('NFC')
     .toLowerCase()
     .replace(/[.,;!?|।"'()\[\]]/g, ' ')
     .replace(/\s+/g, ' ')
@@ -43,7 +48,7 @@ function normalise(text) {
 function matchTable(table) {
   const rows = [];
   for (const entry of table) {
-    for (const phrase of entry.say) rows.push({ phrase: phrase.toLowerCase(), entry });
+    for (const phrase of entry.say) rows.push({ phrase: phrase.normalize('NFC').toLowerCase(), entry });
   }
   return rows.sort((a, b) => b.phrase.length - a.phrase.length);
 }

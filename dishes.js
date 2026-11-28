@@ -358,7 +358,9 @@ const DISHES = [
 const EXTRA_SPELLINGS = {
   roti:    ['रोटि', 'रोटियों', 'रोटीयां', 'rotiyan', 'rotti'],
   rice:    ['चाँवल', 'चावाल', 'bhaat', 'rais'],
-  dal:     ['दालें', 'दाल्', 'daal', 'dhal'],
+  /* Confirmed from a real device: hi-IN returns "दल" for dal, dropping the
+   * आ matra entirely. Same class of thing for the rest of these. */
+  dal:     ['दल', 'दालें', 'दाल्', 'daal', 'dhal'],
   sabzi:   ['सब्जि', 'सब्ज़ि', 'सब्जियां', 'sabzee', 'subji'],
   curd:    ['दहि', 'dahee', 'dhai'],
   paratha: ['पराँठा', 'पराठे', 'prantha'],
@@ -391,8 +393,10 @@ const QUANTITIES = [
  * back to the user, but they do not change the multiplier: a katori is a
  * katori. */
 const CONTAINERS = [
-  { say: ['कटोरी', 'katori', 'katori bhar', 'bowl'],        unit: 'katori' },
-  { say: ['चम्मच', 'chammach', 'spoon', 'tablespoon'],       unit: 'chammach' },
+  /* "कटोरे" is what hi-IN actually returned on a real device for katori -
+   * the oblique form, which is also what people say before a noun. */
+  { say: ['कटोरी', 'कटोरे', 'कटोरा', 'katori', 'katore', 'katora', 'katori bhar', 'bowl'], unit: 'katori' },
+  { say: ['चम्मच', 'चमच', 'chammach', 'chamach', 'spoon', 'tablespoon'],   unit: 'chammach' },
   { say: ['प्लेट', 'plate', 'thali', 'थाली'],                unit: 'plate' },
   { say: ['गिलास', 'ग्लास', 'glass', 'cup', 'कप'],           unit: 'glass' },
   { say: ['पीस', 'piece', 'टुकड़ा', 'tukda'],                unit: 'piece' },
