@@ -331,6 +331,47 @@ function startListening() {
   try { recogniser.start(); } catch (_) { /* already running */ }
 }
 
+/* ---------- today's log ----------
+ *
+ * One meal judged alone does not manage anything. The pattern across a day is
+ * the point, so the meals stay on the screen.
+ *
+ * They are kept in the phone's own storage and go nowhere else. What somebody
+ * eats is health information, and it belongs on their device until they choose
+ * otherwise. It also means there is no account to create and nothing to sign
+ * into before the first meal can be logged - which matters a great deal for a
+ * user who will abandon anything that asks him to register.
+ *
+ * Storage can throw outright in a private window, so every access is guarded
+ * and the app works, minus the history, when it fails.
+ */
+const DAY_KEY = 'bolo.day';
+
+const todayStamp = () => new Date().toISOString().slice(0, 10);
+
+function loadDay() {
+  try {
+    const raw = localStorage.getItem(DAY_KEY);
+    if (!raw) return [];
+    const saved = JSON.parse(raw);
+    /* Yesterday's meals are not today's. The log resets with the date. */
+    return saved && saved.date === todayStamp() && Array.isArray(saved.meals) ? saved.meals : [];
+  } catch (_) { return []; }
+}
+
+function saveMeal(entry) {
+  const meals = loadDay().concat([entry]);
+  try {
+    localStorage.setItem(DAY_KEY, JSON.stringify({ date: todayStamp(), meals }));
+  } catch (_) { /* private window, or storage full - show it anyway */ }
+  return meals;
+}
+
+function clearDay() {
+  try { localStorage.removeItem(DAY_KEY); } catch (_) {}
+  return [];
+}
+
 /* ---------- plumbing ---------- */
 
 function handleText(text, unsure) {
@@ -349,5 +390,13 @@ function handleText(text, unsure) {
   }
   const result = assess(items);
   render(items, unknown, result, unsure);
+
+  const meals = saveMeal({
+    at: new Date().toTimeString().slice(0, 5),
+    level: result.level,
+    dishes: items.map(i => i.dish.hi),
+  });
+  if (window.renderDay) window.renderDay(meals);
+
   speak(sentence(result));
 }

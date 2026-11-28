@@ -88,6 +88,16 @@
   #debug .miss{color:#f0a890}
   #debug .raw{user-select:all;font-size:15px;color:#fff;word-break:break-word}
   #debug button{margin-top:10px;font:inherit;padding:7px 12px;border:1px solid #39434a;border-radius:8px;background:#222a2f;color:#d6e2ea;cursor:pointer}
+
+  /* ---- today's meals ---- */
+  #day{background:#f3f0ea}
+  .day-row{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .day-row:last-child{border-bottom:none}
+  .day-dish{flex:1;font-size:18px}
+  .day-time{font-size:15px;color:var(--muted);white-space:nowrap}
+  .dot.v-heavy{background:var(--heavy)} .dot.v-fine{background:var(--fine)} .dot.v-light{background:#2874a6}
+  #day-sum{margin-top:12px;font-size:18px;font-weight:600}
+  #day-clear{margin-top:12px;font:inherit;font-size:15px;padding:8px 14px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--muted);cursor:pointer}
 </style>
 </head>
 <body>
@@ -121,6 +131,13 @@
 
   <div class="card hidden" id="verdict"></div>
 
+  <div class="card hidden" id="day">
+    <div class="label">आज</div>
+    <div id="day-list"></div>
+    <div id="day-sum"></div>
+    <button id="day-clear">आज का हिसाब मिटाइए</button>
+  </div>
+
   <div class="card hidden" id="debug"></div>
 
   <details>
@@ -139,8 +156,8 @@
 
 <!-- Versioned so a phone that has cached the old JavaScript cannot keep
      serving it. Bump on any change to either file. -->
-<script src="dishes.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="dishes.js?v=6"></script>
+<script src="app.js?v=6"></script>
 <script>
 /* ---- the small amount of DOM glue app.js calls into ---- */
 
@@ -231,6 +248,33 @@ $('examples').addEventListener('click', e => {
   $('typed-input').value = e.target.textContent;
   handleText(e.target.textContent);
 });
+
+/* ---- today's meals ----
+ * The day's pattern is what actually matters for someone managing diabetes
+ * by diet, so the meals stay on the screen rather than vanishing one by one. */
+function renderDay(meals) {
+  if (!meals || !meals.length) { show('day', false); return; }
+
+  $('day-list').innerHTML = meals.map(m =>
+    '<div class="day-row">' +
+      '<span class="dot v-' + m.level + '"></span>' +
+      '<span class="day-dish">' + m.dishes.join(', ') + '</span>' +
+      '<span class="day-time">' + m.at + '</span>' +
+    '</div>').join('');
+
+  const heavy = meals.filter(m => m.level === 'heavy').length;
+  $('day-sum').textContent = heavy
+    ? 'आज ' + meals.length + ' बार खाया — उसमें ' + heavy + ' बार भारी।'
+    : 'आज ' + meals.length + ' बार खाया — सब ठीक रहा।';
+
+  show('day', true);
+}
+window.renderDay = renderDay;
+
+$('day-clear').addEventListener('click', () => renderDay(clearDay()));
+
+/* Anything logged earlier today is still there when the page is reopened. */
+renderDay(loadDay());
 
 /* Chrome populates voices asynchronously; without this the first spoken
  * response can come out in the wrong voice. */

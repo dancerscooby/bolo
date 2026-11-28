@@ -161,8 +161,16 @@ way a modest-looking plate turns heavy.
 
 One core flow, built end to end. Not a product.
 
-There is no account, no history, no weekly summary, no doctor's report, no
-syncing. Those were all deliberately cut.
+The day's meals are kept, because one meal judged alone manages nothing — the
+pattern across a day is the point. They live in the phone's own storage and go
+nowhere else: no account to create, no server, nothing to sign into before the
+first meal can be logged. What somebody eats is health information, and it
+stays on their device.
+
+Beyond that, nothing. No login, no history past today, no weekly summary, no
+doctor's report, no syncing between devices. Those are deliberately cut — the
+brief asks for one core flow that works end to end, and the full version is
+built at the finale.
 
 It gives no medical advice, and says so on the screen. If a user mentions a
 symptom, the correct response is to see a doctor, not to consult this.
