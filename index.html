@@ -75,6 +75,14 @@
   .examples{margin-top:12px;display:flex;flex-wrap:wrap;gap:7px}
   .ex{font-size:15px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;cursor:pointer;color:var(--ink)}
   footer{margin-top:26px;font-size:13px;color:var(--muted);text-align:center;line-height:1.6;max-width:420px}
+
+  /* ---- ?debug=1 only: what recognition actually returned ---- */
+  #debug{background:#15191c;border-color:#2b3238;color:#d6e2ea;font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.65}
+  #debug .label{color:#7f8f9b}
+  #debug b{color:#8fd4a0;font-weight:600}
+  #debug .miss{color:#f0a890}
+  #debug .raw{user-select:all;font-size:15px;color:#fff;word-break:break-word}
+  #debug button{margin-top:10px;font:inherit;padding:7px 12px;border:1px solid #39434a;border-radius:8px;background:#222a2f;color:#d6e2ea;cursor:pointer}
 </style>
 </head>
 <body>
@@ -107,6 +115,8 @@
   </div>
 
   <div class="card hidden" id="verdict"></div>
+
+  <div class="card hidden" id="debug"></div>
 
   <details>
     <summary>माइक काम नहीं कर रहा? यहाँ लिखिए</summary>
@@ -212,6 +222,43 @@ $('examples').addEventListener('click', e => {
 /* Chrome populates voices asynchronously; without this the first spoken
  * response can come out in the wrong voice. */
 if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = () => {};
+
+/* ---- ?debug=1 ----
+ * Exists for one job: widening the vocabulary. Speech recognition returns
+ * spellings nobody can predict from a desk, and a phone has no console, so
+ * the raw transcript has to be readable on the screen itself. Off by default
+ * and entirely absent from the normal flow. */
+if (new URLSearchParams(location.search).has('debug')) {
+  window.debugDump = ({ text, items, unknown, confidence }) => {
+    const conf = typeof confidence === 'number' ? confidence.toFixed(2) : 'typed';
+    const matched = items.length
+      ? items.map(i => '<b>' + i.dish.en + '</b> ×' + i.qty + (i.assumed ? ' (assumed)' : '')).join(', ')
+      : '<span class="miss">nothing matched</span>';
+    const missed = unknown.length
+      ? unknown.map(u => '<span class="miss">' + u + '</span>').join(', ')
+      : '—';
+
+    $('debug').innerHTML =
+      '<div class="label">raw transcript · confidence ' + conf + '</div>' +
+      '<div class="raw">' + text + '</div>' +
+      '<div class="label" style="margin-top:12px">matched</div><div>' + matched + '</div>' +
+      '<div class="label" style="margin-top:12px">not matched</div><div>' + missed + '</div>' +
+      '<button id="debug-copy">copy</button>';
+    show('debug', true);
+
+    $('debug-copy').onclick = () => {
+      const line = text + '   →   ' + items.map(i => i.dish.en + ' x' + i.qty).join(' + ') +
+                   (unknown.length ? '   ??? ' + unknown.join(' ') : '');
+      navigator.clipboard.writeText(line)
+        .then(() => { $('debug-copy').textContent = 'copied'; })
+        .catch(() => { $('debug-copy').textContent = 'select the line above'; });
+    };
+  };
+}
+
+/* Typed input has no confidence score; make sure a previous spoken one is not
+ * still showing next to it. */
+$('typed-input').addEventListener('input', () => { lastConfidence = null; });
 </script>
 </body>
 </html>

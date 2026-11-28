@@ -264,7 +264,114 @@ const DISHES = [
   { id: 'biscuit',  hi: 'बिस्किट',     en: 'Biscuit',       carb: 'high',   unit: 'piece',
     say: ['बिस्किट', 'बिस्कुट', 'biscuit', 'biskut', 'cookie'],
     swap: 'बिस्किट की जगह मुट्ठी भर मूंगफली' },
+
+  { id: 'maggi',    hi: 'मैगी',        en: 'Noodles',       carb: 'high',   unit: 'plate',
+    say: ['मैगी', 'मेगी', 'नूडल्स', 'maggi', 'maggie', 'noodles'],
+    swap: 'साथ में सब्ज़ी और अंडा डाल लीजिए' },
+
+  { id: 'bhature',  hi: 'छोले भटूरे',  en: 'Chole bhature', carb: 'high',   unit: 'plate',
+    say: ['छोले भटूरे', 'भटूरे', 'भटूरा', 'chole bhature', 'bhature', 'bhatura'],
+    swap: 'भटूरे की जगह रोटी, छोले वैसे ही ठीक हैं' },
+
+  { id: 'pavbhaji', hi: 'पाव भाजी',    en: 'Pav bhaji',     carb: 'high',   unit: 'plate',
+    /* No bare "पाव"/"pav": it collides with the quantity word paav (quarter). */
+    say: ['पाव भाजी', 'पावभाजी', 'pav bhaji', 'pavbhaji'],
+    swap: 'भाजी ज़्यादा, पाव एक ही' },
+
+  { id: 'vada',     hi: 'वड़ा',        en: 'Vada',          carb: 'high',   unit: 'piece',
+    say: ['वड़ा', 'वडा', 'मेदू वड़ा', 'vada', 'wada', 'medu vada'],
+    swap: 'तली चीज़ है - आज एक ही' },
+
+  { id: 'uttapam',  hi: 'उत्तपम',      en: 'Uttapam',       carb: 'high',   unit: 'piece',
+    say: ['उत्तपम', 'उथपम', 'uttapam', 'uthappam'],
+    swap: 'ऊपर से सब्ज़ी ज़्यादा डलवाइए' },
+
+  { id: 'sabudana', hi: 'साबूदाना',    en: 'Sabudana',      carb: 'high',   unit: 'plate',
+    say: ['साबूदाना', 'साबुदाना', 'खिचड़ी साबूदाना', 'sabudana', 'sabudhana', 'sago'],
+    swap: 'साबूदाना भारी है - मूंगफली और दही के साथ लीजिए' },
+
+  { id: 'murmura',  hi: 'मुरमुरा',     en: 'Murmura',       carb: 'high',   unit: 'katori',
+    say: ['मुरमुरा', 'मुरमुरे', 'भेल', 'लाई', 'murmura', 'bhel', 'bhel puri', 'puffed rice'],
+    swap: null },
+
+  { id: 'rusk',     hi: 'रस्क',        en: 'Rusk',          carb: 'high',   unit: 'piece',
+    say: ['रस्क', 'टोस्ट रस्क', 'rusk', 'toast rusk'],
+    swap: 'रस्क की जगह मुट्ठी भर भुने चने' },
+
+  { id: 'coffee',   hi: 'कॉफ़ी',       en: 'Coffee',        carb: 'medium', unit: 'cup',
+    say: ['कॉफ़ी', 'कॉफी', 'coffee', 'kaafi'],
+    swap: null },
+
+  /* Listed separately from sweet chai, and with a longer phrase, so the
+   * matcher reaches it first - this is the swap the app keeps suggesting, so
+   * it has to be loggable when the user actually takes it. */
+  { id: 'chai_plain', hi: 'बिना चीनी की चाय', en: 'Tea, no sugar', carb: 'low', unit: 'cup',
+    say: ['बिना चीनी की चाय', 'बिना चीनी चाय', 'फीकी चाय', 'फीकी वाली चाय', 'chai bina chini', 'phiki chai', 'fiki chai', 'tea without sugar', 'black tea'],
+    swap: null },
+
+  { id: 'sattu',    hi: 'सत्तू',       en: 'Sattu',         carb: 'medium', unit: 'glass',
+    say: ['सत्तू', 'सतू', 'sattu', 'satu'],
+    swap: null },
+
+  { id: 'thepla',   hi: 'थेपला',       en: 'Thepla',        carb: 'medium', unit: 'piece',
+    say: ['थेपला', 'थेपले', 'मेथी थेपला', 'thepla', 'thepla methi', 'methi thepla'],
+    swap: null },
+
+  { id: 'khakhra',  hi: 'खाखरा',       en: 'Khakhra',       carb: 'medium', unit: 'piece',
+    say: ['खाखरा', 'खाकरा', 'khakhra', 'khakra'],
+    swap: null },
+
+  { id: 'soup',     hi: 'सूप',         en: 'Soup',          carb: 'low',    unit: 'katori',
+    say: ['सूप', 'soup', 'shorba', 'शोरबा'],
+    swap: null },
+
+  { id: 'chutney',  hi: 'चटनी',        en: 'Chutney',       carb: 'low',    unit: 'chammach',
+    say: ['चटनी', 'chutney', 'chatni'],
+    swap: null },
+
+  { id: 'guava',    hi: 'अमरूद',       en: 'Guava',         carb: 'low',    unit: 'piece',
+    say: ['अमरूद', 'अमरुद', 'amrood', 'amrud', 'guava'],
+    swap: null },
+
+  { id: 'apple',    hi: 'सेब',         en: 'Apple',         carb: 'medium', unit: 'piece',
+    say: ['सेब', 'seb', 'apple'],
+    swap: null },
+
+  { id: 'papaya',   hi: 'पपीता',       en: 'Papaya',        carb: 'medium', unit: 'katori',
+    say: ['पपीता', 'पपीते', 'papita', 'papaya'],
+    swap: null },
+
+  { id: 'orange',   hi: 'संतरा',       en: 'Orange',        carb: 'medium', unit: 'piece',
+    say: ['संतरा', 'संतरे', 'मौसमी', 'santra', 'santara', 'orange', 'mausambi'],
+    swap: null },
+
+  { id: 'coconut_water', hi: 'नारियल पानी', en: 'Coconut water', carb: 'medium', unit: 'glass',
+    say: ['नारियल पानी', 'नारियल का पानी', 'nariyal pani', 'coconut water'],
+    swap: null },
 ];
+
+/* Extra spellings for dishes already listed above, folded in at load time.
+ * Hindi speech recognition is inconsistent about the final ी / ि and about
+ * which borrowed words come back in Roman, and every one of these is a
+ * one-line fix rather than a change to any logic. Tomorrow's voice test will
+ * add more; this is just the set worth predicting from a desk. */
+const EXTRA_SPELLINGS = {
+  roti:    ['रोटि', 'रोटियों', 'रोटीयां', 'rotiyan', 'rotti'],
+  rice:    ['चाँवल', 'चावाल', 'bhaat', 'rais'],
+  dal:     ['दालें', 'दाल्', 'daal', 'dhal'],
+  sabzi:   ['सब्जि', 'सब्ज़ि', 'सब्जियां', 'sabzee', 'subji'],
+  curd:    ['दहि', 'dahee', 'dhai'],
+  paratha: ['पराँठा', 'पराठे', 'prantha'],
+  potato:  ['आलु', 'आलू की सब्जी', 'alu sabzi'],
+  chai_sugar: ['चाइ', 'chaai'],
+  egg:     ['अंडे', 'आंडा', 'anda', 'omlette'],
+  chole:   ['छोले', 'चने', 'chana masala', 'chhole'],
+};
+
+for (const dish of DISHES) {
+  const extra = EXTRA_SPELLINGS[dish.id];
+  if (extra) for (const s of extra) if (!dish.say.includes(s)) dish.say.push(s);
+}
 
 /* Portion words. Spoken counts in Hindi plus the containers people actually
  * use. `n` is the multiplier applied to the dish's own serving. */

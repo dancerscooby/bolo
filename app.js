@@ -150,14 +150,22 @@ function parseMeal(text) {
 
 /* ---------- verdict ---------- */
 
+/* A starchy dish served as a whole plate - biryani, chole bhature, a plate of
+ * poha - IS the meal, not a side sitting next to one. Without this, naming a
+ * single such dish scores as though the person ate one small thing, and the
+ * app calls an obviously heavy plate "ठीक". Counted as two staples. */
+const plateFactor = i => (i.dish.unit === 'plate' && i.dish.carb === 'high') ? 2 : 1;
+
 function assess(items) {
-  const total = items.reduce((sum, i) => sum + LOAD[i.dish.carb] * i.qty, 0);
+  const total = items.reduce((sum, i) => sum + LOAD[i.dish.carb] * i.qty * plateFactor(i), 0);
 
   /* Stacked staples. Rice with potato, or roti with rice, is the single most
    * common way an otherwise modest-looking plate turns heavy, and a scalar
    * total under-reads it: one serving each sums to little, but it is two
    * starches in one meal. Treated as heavy on its own terms. */
-  const staples = items.filter(i => i.dish.carb === 'high' && i.qty >= 1).length;
+  const staples = items
+    .filter(i => i.dish.carb === 'high' && i.qty >= 1)
+    .reduce((n, i) => n + plateFactor(i), 0);
 
   let level = 'fine';
   if (total > HEAVY_ABOVE || staples >= 2) level = 'heavy';
@@ -192,6 +200,10 @@ function sentence({ level, swap }) {
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let recogniser = null;
 let listening = false;
+
+/* Confidence of the last utterance, kept so the debug panel can show it.
+ * null when the input was typed rather than spoken. */
+let lastConfidence = null;
 
 function speak(text) {
   if (!window.speechSynthesis) return;
@@ -245,6 +257,7 @@ function startListening() {
   recogniser.onend = () => {
     listening = false; setMicState('idle');
     const text = finalText.trim();
+    lastConfidence = bestConfidence;
     if (!text) return;
     /* Low confidence on the whole utterance: do not guess at it. Ask again.
      * Silently saving a bad transcript is worse than asking twice. */
@@ -264,6 +277,11 @@ function handleText(text) {
   if (!text || !text.trim()) return;
   showTranscript(text, false);
   const { items, unknown } = parseMeal(text);
+
+  /* With ?debug=1, show exactly what recognition returned and what matched.
+   * A phone has no console, and the only way to widen the vocabulary is to
+   * see the spellings real speech actually produces. */
+  if (window.debugDump) window.debugDump({ text, items, unknown, confidence: lastConfidence });
 
   if (!items.length) {
     showNoise('यह समझ नहीं आया। जैसे कहिए: दो रोटी, दाल और एक कटोरी दही।', text);
