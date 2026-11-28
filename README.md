@@ -67,10 +67,32 @@ at a blood test.
 
 ## Who it is for
 
-A shopkeeper in his fifties in Indore, diagnosed last year, told by his doctor
-to control his diet and given nothing more specific than that. He faces this
-three or four times a day, every day. He speaks Hindi all day, reads it slowly,
-and does not type it at all.
+People in India managing type 2 diabetes through diet, where what you eat each
+day is the treatment rather than a habit alongside it. More precisely, those
+who:
+
+- were told to "control your diet" and given nothing concrete to follow
+- speak an Indian language all day, read it slowly, and type it rarely or
+  never
+- eat home-cooked food measured in katoris and rotis, not grams and packets
+- own a smartphone but have no patience for an app that must be learned
+
+India has tens of millions of diagnosed diabetics, and the subset who fit all
+four of those lines — rather than the English-reading, app-comfortable
+minority every existing tracker is built for — still runs to millions. The
+same constraints apply either side of the diagnosis: to pre-diabetes, to
+gestational diabetes, and to anyone told to watch what they eat who cannot
+comfortably type.
+
+**One of them, by way of example.** A shopkeeper in his fifties in Indore,
+diagnosed last year, told by his doctor to control his diet and given nothing
+more specific than that. He faces it three or four times a day, every day. He
+speaks Hindi all day, reads it slowly, and does not type it at all.
+
+He is an illustration, not the whole audience. Every design decision below was
+made against constraints he shares with millions of people — low typing
+literacy, home-cooked food, and a feedback loop that currently arrives once a
+quarter.
 
 ## Why voice comes first
 
