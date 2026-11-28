@@ -187,8 +187,13 @@ const DISHES = [
     say: ['पालक', 'साग', 'palak', 'saag', 'spinach'],
     swap: null },
 
+  /* No Devanagari "दूधी" here: once vowel signs are stripped for fuzzy
+   * matching it collapses to the same skeleton as दूध (milk), and logging a
+   * glass of milk as a bowl of gourd is worse than missing a rarer synonym.
+   * लौकी and घीया are what people actually say; the Roman "dudhi" is
+   * unaffected and stays. */
   { id: 'lauki',    hi: 'लौकी',        en: 'Lauki',         carb: 'low',    unit: 'katori',
-    say: ['लौकी', 'दूधी', 'घीया', 'lauki', 'dudhi', 'ghiya', 'bottle gourd'],
+    say: ['लौकी', 'घीया', 'lauki', 'dudhi', 'ghiya', 'bottle gourd'],
     swap: null },
 
   { id: 'baingan',  hi: 'बैंगन',       en: 'Baingan',       carb: 'low',    unit: 'katori',
@@ -360,7 +365,10 @@ const EXTRA_SPELLINGS = {
   rice:    ['चाँवल', 'चावाल', 'bhaat', 'rais'],
   /* Confirmed from a real device: hi-IN returns "दल" for dal, dropping the
    * आ matra entirely. Same class of thing for the rest of these. */
-  dal:     ['दल', 'दालें', 'दाल्', 'daal', 'dhal'],
+  /* Confirmed on a real device: hi-IN returns "दल" for dal, dropping the आ
+   * matra. The ढ/ध forms are the other way it comes back, and a different
+   * consonant, so the skeleton fallback cannot rescue those on its own. */
+  dal:     ['दल', 'ढल', 'ढाल', 'धल', 'धाल', 'दालें', 'दाल्', 'daal', 'dhal'],
   sabzi:   ['सब्जि', 'सब्ज़ि', 'सब्जियां', 'sabzee', 'subji'],
   curd:    ['दहि', 'dahee', 'dhai'],
   paratha: ['पराँठा', 'पराठे', 'prantha'],

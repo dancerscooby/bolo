@@ -43,23 +43,75 @@ function normalise(text) {
     .trim() + ' ';
 }
 
-/* Longest phrases first, so "aloo paratha" beats "aloo" and
- * "बाजरे की रोटी" beats "रोटी". */
-function matchTable(table) {
+/*
+ * Vowel length is the thing Hindi speech recognition gets wrong.
+ *
+ * Tested on a real phone: "दाल" comes back as "दाल" when the speaker leans on
+ * it and "दल" when they don't. The same word, the same speaker, a different
+ * transcript. The consonants are stable. The vowel signs are not.
+ *
+ * Chasing individual spellings does not converge - there is always another
+ * one. So a word also gets a skeleton: vowel signs, virama and nukta removed,
+ * independent vowels folded to their short forms. दाल and दल share a skeleton.
+ * So do रोटी and रोटि.
+ */
+function skeleton(word) {
+  return word
+    .replace(/[़ा-्ॢॣ]/g, '')
+    .replace(/आ/g, 'अ')   // आ -> अ
+    .replace(/ई/g, 'इ')   // ई -> इ
+    .replace(/ऊ/g, 'उ')   // ऊ -> उ
+    .replace(/ऐ/g, 'ए')   // ऐ -> ए
+    .replace(/औ/g, 'ओ');  // औ -> ओ
+}
+
+/* Ordinary Hindi words a fuzzy match must never swallow. Skeletons are short,
+ * and पूरी reduces to पर - which is also the postposition "on". Without this
+ * guard, saying "रोटी पर सब्ज़ी" would log a puri nobody ate. */
+const FUNCTION_WORDS = new Set([
+  'पर','से','को','की','का','के','में','और','है','हैं','था','थी','थे','ही','भी','तो',
+  'या','जो','वो','यह','वह','कुछ','बस','अब','फिर','सब','मैं','मैंने','आज','कल','लिए',
+]);
+
+/* Phrases are matched as word sequences, longest first, so "बाजरे की रोटी"
+ * wins over "रोटी" and "aloo paratha" over "aloo". */
+function tableRows(table) {
   const rows = [];
   for (const entry of table) {
-    for (const phrase of entry.say) rows.push({ phrase: phrase.normalize('NFC').toLowerCase(), entry });
+    for (const phrase of entry.say) {
+      const words = phrase.normalize('NFC').toLowerCase().split(/\s+/).filter(Boolean);
+      if (words.length) rows.push({ words, skel: words.map(skeleton), entry });
+    }
   }
-  return rows.sort((a, b) => b.phrase.length - a.phrase.length);
+  return rows.sort((a, b) =>
+    b.words.length - a.words.length ||
+    b.words.join('').length - a.words.join('').length);
 }
-const DISH_ROWS      = matchTable(DISHES);
-const QUANTITY_ROWS  = matchTable(QUANTITIES);
-const CONTAINER_ROWS = matchTable(CONTAINERS);
+const DISH_ROWS      = tableRows(DISHES);
+const QUANTITY_ROWS  = tableRows(QUANTITIES);
+const CONTAINER_ROWS = tableRows(CONTAINERS);
 
-function findIn(rows, haystack) {
-  const padded = ' ' + String(haystack).trim() + ' ';
-  for (const row of rows) {
-    if (padded.includes(' ' + row.phrase + ' ')) return row;
+/* Does `row` sit at position i of these words? `loose` compares skeletons. */
+function rowAt(row, words, skels, i, loose) {
+  const n = row.words.length;
+  if (i + n > words.length) return false;
+  for (let k = 0; k < n; k++) {
+    const a = loose ? skels[i + k] : words[i + k];
+    const b = loose ? row.skel[k] : row.words[k];
+    if (a !== b) return false;
+  }
+  /* A loose match is never allowed to consume an ordinary Hindi word. */
+  if (loose) for (let k = 0; k < n; k++) if (FUNCTION_WORDS.has(words[i + k])) return false;
+  return true;
+}
+
+/* First matching row anywhere in this short span. Exact pass, then loose. */
+function findIn(rows, words) {
+  const skels = words.map(skeleton);
+  for (const loose of [false, true]) {
+    for (const row of rows) {
+      for (let i = 0; i < words.length; i++) if (rowAt(row, words, skels, i, loose)) return row;
+    }
   }
   return null;
 }
@@ -81,72 +133,70 @@ const FILLER = new Set([
  * a logging app.
  */
 function parseMeal(text) {
-  const hay = normalise(text);
+  const words = normalise(text).trim().split(/\s+/).filter(Boolean);
+  const skels = words.map(skeleton);
+  const owner = new Array(words.length).fill(null);
 
-  /* 1. Let each dish claim its own span of the sentence, longest phrase
-   *    first, so "बाजरे की रोटी" wins and plain "रोटी" cannot then re-claim
-   *    the same characters. */
-  const taken = new Array(hay.length).fill(false);
-  const found = [];
-
-  for (const row of DISH_ROWS) {
-    const needle = ' ' + row.phrase + ' ';
-    let from = 0;
-    for (;;) {
-      const at = hay.indexOf(needle, from);
-      if (at === -1) break;
-      const start = at + 1, end = start + row.phrase.length;
-      let free = true;
-      for (let i = start; i < end; i++) if (taken[i]) { free = false; break; }
-      if (free) {
-        for (let i = start; i < end; i++) taken[i] = true;
-        found.push({ start, end, dish: row.entry });
+  /* Every dish claims its words exactly first. Only then does the loose,
+   * skeleton-based pass run, over whatever is still unclaimed - so a precise
+   * transcript is never degraded by the fallback that rescues a sloppy one. */
+  for (const loose of [false, true]) {
+    for (const row of DISH_ROWS) {
+      const n = row.words.length;
+      for (let i = 0; i + n <= words.length; i++) {
+        let free = true;
+        for (let k = 0; k < n; k++) if (owner[i + k]) { free = false; break; }
+        if (!free || !rowAt(row, words, skels, i, loose)) continue;
+        for (let k = 0; k < n; k++) owner[i + k] = { dish: row.entry, head: k === 0 };
       }
-      from = at + 1;
     }
   }
-  found.sort((a, b) => a.start - b.start);
 
-  /* 2. A dish takes its quantity from the words spoken since the previous
-   *    dish ended - "दो रोटी" and "एक कटोरी दही" read correctly without
-   *    depending on the recogniser having produced a comma. */
+  /* A dish takes its quantity from the unclaimed words since the previous
+   * dish ended, so "दो रोटी" and "एक कटोरी दही" read correctly whether or not
+   * the recogniser produced any punctuation. */
   const items = [];
   let cursor = 0;
 
-  for (const hit of found) {
-    const before  = hay.slice(cursor, hit.start);
+  for (let i = 0; i < words.length; i++) {
+    if (!owner[i] || !owner[i].head) continue;
+    const dish = owner[i].dish;
+
+    const before = [];
+    for (let j = cursor; j < i; j++) if (!owner[j]) before.push(words[j]);
+
     const qtyRow  = findIn(QUANTITY_ROWS, before);
     const contRow = findIn(CONTAINER_ROWS, before);
     const qty     = qtyRow ? qtyRow.entry.n : 1;
 
-    const existing = items.find(i => i.dish.id === hit.dish.id);
+    const existing = items.find(x => x.dish.id === dish.id);
     if (existing) {
       existing.qty += qty;
     } else {
       items.push({
-        dish: hit.dish,
+        dish,
         qty,
         /* No quantity spoken: assume one standard serving and show that
          * assumption, rather than quietly inventing it. */
         assumed: !qtyRow,
-        unit: contRow ? contRow.entry.unit : hit.dish.unit,
+        unit: contRow ? contRow.entry.unit : dish.unit,
       });
     }
-    cursor = hit.end;
+
+    let j = i;
+    while (j < words.length && owner[j] && owner[j].dish === dish) j++;
+    cursor = j;
   }
 
-  /* 3. Whatever is left once dishes, quantities, containers and filler are
-   *    removed is genuinely unrecognised. It is kept and shown, not thrown
-   *    away with the rest of the meal. */
-  let rest = '', at = 0;
-  for (const hit of found) { rest += hay.slice(at, hit.start) + ' '; at = hit.end; }
-  rest += hay.slice(at);
-
+  /* Whatever is left once dishes, quantities, containers and filler are
+   * removed is genuinely unrecognised. It is kept and shown, not thrown away
+   * with the rest of the meal. */
   const unknown = [];
-  for (const word of rest.split(/\s+/)) {
-    const w = word.trim();
-    if (w.length < 2 || FILLER.has(w)) continue;
-    if (findIn(QUANTITY_ROWS, w) || findIn(CONTAINER_ROWS, w)) continue;
+  for (let i = 0; i < words.length; i++) {
+    if (owner[i]) continue;
+    const w = words[i];
+    if (w.length < 2 || FILLER.has(w) || FUNCTION_WORDS.has(w)) continue;
+    if (findIn(QUANTITY_ROWS, [w]) || findIn(CONTAINER_ROWS, [w])) continue;
     unknown.push(w);
   }
 

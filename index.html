@@ -1,8 +1,13 @@
 <!doctype html>
-<html lang="hi">
+<html lang="hi" translate="no">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Chrome sees a Hindi page and offers to translate it to English. If the
+     user accepts, every label turns into English, the Hindi example phrase
+     the mic button tells them to say disappears, and the app stops being the
+     thing it is. A Hindi interface is the product, not a localisation. -->
+<meta name="google" content="notranslate">
 <title>बोलो</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -96,7 +101,7 @@
   <div class="mic-wrap">
     <button id="mic" aria-label="बोलना शुरू कीजिए">🎤</button>
     <div class="mic-label" id="mic-label">बताइए आपने क्या खाया</div>
-    <div class="hint" id="hint">बटन दबाइए और बोलिए&nbsp;— जैसे<br>“दो रोटी, दाल और एक कटोरी दही”</div>
+    <div class="hint" id="hint" translate="no">बटन दबाइए और बोलिए&nbsp;— जैसे<br>“दो रोटी, दाल और एक कटोरी दही”</div>
   </div>
 
   <div class="card hidden" id="noise"></div>
