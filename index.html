@@ -137,8 +137,10 @@
   </footer>
 </main>
 
-<script src="dishes.js"></script>
-<script src="app.js"></script>
+<!-- Versioned so a phone that has cached the old JavaScript cannot keep
+     serving it. Bump on any change to either file. -->
+<script src="dishes.js?v=4"></script>
+<script src="app.js?v=4"></script>
 <script>
 /* ---- the small amount of DOM glue app.js calls into ---- */
 
