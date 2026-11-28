@@ -15,16 +15,25 @@ the microphone.
 ## Run it
 
 ```
-git clone <this repo>
+git clone https://github.com/dancerscooby/bolo.git
 cd bolo
-python -m http.server 5180
+docker compose up
 ```
 
-Open <http://localhost:5180> in Chrome and press the microphone.
+Open <http://localhost:3000> in Chrome and press the microphone.
 
-**There is no build step, no backend, no `.env`, and no API key.** The whole
-application is three static files. This is the point, not a shortcut — see
-below.
+Or without Docker — it is only static files, so any web server will do:
+
+```
+python -m http.server 3000
+```
+
+**There is no build step, no backend, no `.env`, and no API key.** Nothing is
+fetched or compiled when the image builds. The whole application is three
+static files. This is the point, not a shortcut — see below.
+
+> Open it on `localhost`, not the container's IP address. Speech recognition
+> is only available in a secure context, which means HTTPS or localhost.
 
 Chrome or Edge is required: speech recognition is a Chromium API. A typed
 fallback is built into the page for any browser, and for demos where the

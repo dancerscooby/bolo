@@ -92,10 +92,12 @@
    * anything overflowing the slide box is silently lost in the PDF. */
   .tight h2{margin-bottom:18px}
   .tight p{font-size:23px}
-  .tight .band{margin-top:16px;font-size:23px;padding:20px 26px}
+  .tight .band{margin-top:14px;font-size:22px;padding:18px 24px;line-height:1.45}
   .tight table{font-size:20px}
   .tight td,.tight th{padding:11px 10px}
   .tight .cols{gap:46px}
+  .tight .phones{margin-top:0}
+  .tight p + p{margin-top:14px}
   .tight .risk{margin-top:16px;padding-top:16px}
   .tight .stat{padding:22px 26px}
   .tight .stat .k{font-size:18px}
@@ -159,9 +161,10 @@
 </section>
 
 <!-- 5 ───────────────────────────────── -->
-<section class="slide">
+<section class="slide tight">
   <div class="kicker">The core flow</div>
   <h2>Speak it. See it. Hear the answer.</h2>
+  <p style="font-size:22px;margin-bottom:14px">He presses one button and says <strong class="hi">“दो रोटी, दाल और एक कटोरी दही”</strong>. The app shows each dish with the portion it understood, then speaks one sentence back: <strong>a verdict, and one thing to change.</strong> Four seconds, no reading, no typing, no screens to navigate.</p>
   <div class="phones">
     <div class="phone">
       <div class="cap">1 · speak</div>
@@ -244,8 +247,8 @@
       </table>
     </div>
     <div class="col">
-      <p>This is a product decision, not a shortcut. Our user is on a cheap phone on a patchy connection, standing in his shop after lunch.</p>
-      <p>A four-second round trip to a hosted model — which may also time out — is the difference between a habit that survives and one that does not.</p>
+      <p><strong>If it gets costly:</strong> it cannot. There is no metered service in the path, so cost per user is zero at any scale.</p>
+      <p><strong>If it stops working:</strong> the only dependency is the browser's own Web Speech API. Were Chrome to drop it, the typed input already on the page keeps the app usable, and the parser — which is ours — is unaffected.</p>
     </div>
   </div>
   <div class="band">We also report a verdict, never a gram count. No authoritative figure exists for a cooked home-made dish, and <strong>a diabetic acting on an invented number is worse off than one acting on none.</strong></div>
@@ -253,6 +256,28 @@
 </section>
 
 <!-- 8 ───────────────────────────────── -->
+<section class="slide tight">
+  <div class="kicker">Launch plan</div>
+  <h2>Diagnosis is the distribution channel.</h2>
+  <div class="cols">
+    <div class="col">
+      <p>A physician tells a patient to control his diet, and has nothing concrete to hand him. That gap is the entry point, and it is a <strong>trusted</strong> one — which matters more here than reach. This user will not act on an advertisement. He will act on what his doctor gave him.</p>
+      <p>No app store step: it opens as a web page from a QR code on the clinic desk.</p>
+    </div>
+    <div class="col">
+      <table>
+        <tr><th>Stage</th><th>To continue, this must be true</th></tr>
+        <tr><td>One clinic<br><span style="font-weight:400;color:var(--muted)">20–30 patients, 4 weeks</span></td><td>Week-four retention above 40%</td></tr>
+        <tr><td>One city<br><span style="font-weight:400;color:var(--muted)">10 clinics, diabetes educators</span></td><td>It holds without us in the room</td></tr>
+        <tr><td>Counters<br><span style="font-weight:400;color:var(--muted)">Pharmacies, monthly refills</span></td><td>Cost per retained user stays zero</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="band">The growth loop is already in the product: the weekly summary exists to be carried back to the doctor. He watches it work on his own patient — and recommends it to the next.</div>
+  <div class="num">7</div>
+</section>
+
+<!-- 9 ───────────────────────────────── -->
 <section class="slide tight">
   <div class="kicker">How we would know it worked</div>
   <h2>One number, and one honest risk.</h2>
@@ -270,7 +295,7 @@
     <div class="h">The main risk</div>
     <p>A carbohydrate class is coarse by design, and coarse advice may be too blunt to change what someone actually eats. The open question is not whether the parsing works — it does — but whether a verdict alone is enough to shift a habit. That is a question for a pilot with real users, not for a demo.</p>
   </div>
-  <div class="num">7</div>
+  <div class="num">8</div>
 </section>
 
 </body>

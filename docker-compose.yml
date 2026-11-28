@@ -1,0 +1,19 @@
+# Start the app with one command:
+#
+#     docker compose up
+#
+# Then open http://localhost:3000 in Chrome.
+#
+# Nothing else is needed. There is no .env file, no API key and no external
+# service - the app runs entirely in the browser, so the container only has to
+# serve three static files.
+#
+# Use localhost rather than the container's IP address: speech recognition is
+# only available in a secure context, which means HTTPS or localhost.
+
+services:
+  bolo:
+    build: .
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
