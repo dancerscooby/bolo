@@ -1,0 +1,63 @@
+# The judges' first check is "we start your app from this code, and if it does
+# not start, your build cannot move ahead". That is pass/fail before anyone
+# reads the idea, so it should not rest on it having worked once on one
+# laptop.
+#
+# This runs the exact sequence they will: clone the repository, one command,
+# open the port. On a clean machine, on every push.
+
+name: starts with one command
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  one-command:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: There is no .env to supply
+        run: |
+          test ! -f .env || { echo "a .env is committed - judges do not get one"; exit 1; }
+          echo "no .env in the repository, as required"
+
+      - name: docker compose up
+        run: docker compose up -d --build
+
+      - name: The port answers
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:3000/ > /dev/null 2>&1; then
+              echo "port 3000 answered after $((i*2))s"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "port 3000 never answered"
+          docker compose ps
+          docker compose logs
+          exit 1
+
+      - name: It serves the app, not a default server page
+        run: |
+          body=$(curl -fsS http://localhost:3000/)
+          if echo "$body" | grep -qi 'Welcome to nginx'; then
+            echo "FAIL: this is the default nginx page, which is the exact thing the rules forbid"
+            exit 1
+          fi
+          echo "$body" | grep -q 'बोलो' || { echo "FAIL: page is not Bolo"; exit 1; }
+          echo "$body" | grep -q 'बताइए आपने क्या खाया' || { echo "FAIL: main screen missing"; exit 1; }
+          echo "serves the app's own main screen"
+
+      - name: The app's files are served too
+        run: |
+          curl -fsS http://localhost:3000/dishes.js | grep -q 'const DISHES' || { echo "dishes.js missing"; exit 1; }
+          curl -fsS http://localhost:3000/app.js    | grep -q 'function parseMeal' || { echo "app.js missing"; exit 1; }
+          curl -fsS http://localhost:3000/deck.html | grep -q 'pitch deck' || { echo "deck missing"; exit 1; }
+          echo "dishes.js, app.js and deck.html all served"
+
+      - name: Shut down cleanly
+        if: always()
+        run: docker compose down
