@@ -101,6 +101,12 @@
   .tight .risk{margin-top:16px;padding-top:16px}
   .tight .stat{padding:22px 26px}
   .tight .stat .k{font-size:18px}
+  .denser p{font-size:21px;line-height:1.45}
+  .denser p + p{margin-top:11px}
+  .denser table{font-size:19px}
+  .denser td,.denser th{padding:9px 10px}
+  .denser .band{font-size:21px;padding:16px 22px;margin-top:12px}
+  .denser h2{margin-bottom:14px}
 
   @page{size:1280px 720px;margin:0}
   @media print{
@@ -236,10 +242,10 @@
 </section>
 
 <!-- 7 ───────────────────────────────── -->
-<section class="slide tight">
+<section class="slide tight denser">
   <div class="kicker">What it depends on</div>
   <h2>Nothing.</h2>
-  <p>No API key. No backend. No model call. No network. Three static files — clone the repo and it runs.</p>
+  <p>No API key. No backend. No model call. No network. Three static files — clone it and it runs.</p>
   <div class="cols">
     <div class="col">
       <table>
@@ -250,16 +256,17 @@
       </table>
     </div>
     <div class="col">
-      <p><strong>If it gets costly:</strong> it cannot. There is no metered service in the path, so cost per user is zero at any scale.</p>
-      <p><strong>If it stops working:</strong> the only dependency is the browser's own Web Speech API. Were Chrome to drop it, the typed input already on the page keeps the app usable, and the parser — which is ours — is unaffected.</p>
+      <p><strong>If it gets costly:</strong> it cannot — nothing in the path is metered, at any scale.</p>
+      <p><strong>If it stops working:</strong> the only dependency is the browser's own Web Speech API. If Chrome dropped it, the typed input already on the page keeps the app usable and our parser is untouched.</p>
+      <p><strong>No hosted model, by choice.</strong> One belongs here eventually, as a fallback for dishes outside the vocabulary, behind the user's own key — finale work. It cannot be the primary path for someone on 2G.</p>
     </div>
   </div>
-  <div class="band">We also report a verdict, never a gram count. No authoritative figure exists for a cooked home-made dish, and <strong>a diabetic acting on an invented number is worse off than one acting on none.</strong></div>
+  <div class="band">We report a verdict, never a gram count: no authoritative figure exists for a cooked home-made dish, and <strong>a diabetic acting on an invented number is worse off than one acting on none.</strong></div>
   <div class="num">6</div>
 </section>
 
 <!-- 8 ───────────────────────────────── -->
-<section class="slide tight">
+<section class="slide tight denser">
   <div class="kicker">Launch plan</div>
   <h2>Diagnosis is the distribution channel.</h2>
   <div class="cols">
@@ -281,7 +288,7 @@
 </section>
 
 <!-- 9 ───────────────────────────────── -->
-<section class="slide tight">
+<section class="slide tight denser">
   <div class="kicker">How we would know it worked</div>
   <h2>One number, and one honest risk.</h2>
   <div class="metric">
